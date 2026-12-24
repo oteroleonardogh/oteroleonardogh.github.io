@@ -1,0 +1,38 @@
+---
+// A vertical timeline. The last entry is highlighted as the current state.
+interface Entry {
+  when: string
+  title: string
+  text: string
+}
+
+interface Props {
+  items: Entry[]
+}
+
+const { items } = Astro.props
+const lastEntry = items.length - 1
+---
+
+<ol class="not-prose relative my-8 ml-3 border-l-2 border-emerald-500/30 pl-6">
+  {
+    items.map((item, index) => (
+      <li class="relative pb-6 last:pb-0">
+        <span
+          class:list={[
+            'border-background absolute top-1 -left-8 h-3.5 w-3.5 rounded-full border-2',
+            index === lastEntry
+              ? 'bg-emerald-400 ring-4 ring-emerald-400/25'
+              : 'bg-emerald-600',
+          ]}
+          aria-hidden="true"
+        />
+        <p class="font-mono text-xs tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
+          {item.when}
+        </p>
+        <p class="mt-0.5 font-semibold">{item.title}</p>
+        <p class="text-muted-foreground text-sm leading-relaxed">{item.text}</p>
+      </li>
+    ))
+  }
+</ol>

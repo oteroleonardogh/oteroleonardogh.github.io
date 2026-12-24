@@ -1,0 +1,519 @@
+---
+title: 'One Year, 3,887 Merged Pull Requests: What I Built at WhosClose'
+description: 'I joined WhosClose in December 2025 to fix backend bugs. Twelve months later I had authored 77% of every pull request merged in the company. Here is what I built, and the honest reason one engineer could ship that much.'
+date: '2026-12-23'
+image: './banner.png'
+authors: ['leonardo']
+tags: ['AI', 'Agents', 'Software Architecture', 'Backend', 'Career']
+draft: false
+---
+
+import BarChart from '@/components/BarChart.astro'
+import DeliveryFlow from '@/components/DeliveryFlow.astro'
+import PullQuote from '@/components/PullQuote.astro'
+import Screenshot from '@/components/Screenshot.astro'
+import StatGrid from '@/components/StatGrid.astro'
+import SystemCard from '@/components/SystemCard.astro'
+import Timeline from '@/components/Timeline.astro'
+
+<StatGrid
+  featured={{
+    value: 3887,
+    label: 'merged pull requests in twelve months',
+    detail: '77% of the 5,028 merged across the company.',
+  }}
+  items={[
+    {
+      value: 2074,
+      label: 'in the core API',
+      detail: 'Of 2,315 merged there.',
+    },
+    {
+      value: 133,
+      suffix: ' of 135',
+      label: 'merges to production',
+      detail: 'Core API releases and hotfixes.',
+    },
+    {
+      value: 3,
+      label: 'platforms founded',
+      detail: 'None existed when I arrived.',
+    },
+    {
+      value: 3300,
+      suffix: '+',
+      label: 'test files',
+      detail: 'Guarding every merge.',
+    },
+  ]}
+/>
+
+## The short version
+
+I opened my first pull request at WhosClose on December 17, 2025. It tightened access to the API documentation. Small, boring, necessary.
+
+Twelve months later, more than three of every four pull requests merged in the company are mine. I want to be precise about what those numbers mean, because the honest version is more interesting than the flattering one.
+
+<Screenshot
+  src="/static/photos/whosclose/github-contributions-2026.png"
+  alt="GitHub contribution calendar showing 16,633 contributions in the last year, brightest from October to December"
+  width={1125}
+  height={321}
+  label="github.com/oteroleonardogh"
+  caption="My GitHub contribution calendar on December 23, 2026. The bright block on the right is the last quarter."
+/>
+
+## I did not type 3,887 pull requests
+
+Nobody does. That volume is the output of a delivery system I designed. AI coding agents do most of the typing. I do the part that cannot be delegated: deciding what to build, how it fits the architecture, and whether it is safe to merge.
+
+<DeliveryFlow
+  pipeline={[
+    'Ticket',
+    'Agents',
+    'Automated review',
+    'Test batteries',
+    'Human gate',
+    'Production',
+  ]}
+  steps={[
+    {
+      icon: 'lucide:bot',
+      title: 'Agents working in parallel',
+      text: 'Each one takes a single ticket, on its own branch, with its own isolated database.',
+    },
+    {
+      icon: 'lucide:scan-search',
+      title: 'An automated reviewer',
+      text: 'It reads every pull request and must approve the final commit. A required check, not a suggestion.',
+    },
+    {
+      icon: 'lucide:flask-conical',
+      title: 'Test batteries',
+      text: 'One on every pull request and one every night, plus live canaries for the AI features.',
+    },
+    {
+      icon: 'lucide:shield-check',
+      title: 'A human gate',
+      text: 'Production never changes without an explicit human decision.',
+    },
+  ]}
+/>
+
+<BarChart
+  title="Merged pull requests per month"
+  items={[
+    { label: 'Jan', value: 18 },
+    { label: 'Feb', value: 23 },
+    { label: 'Mar', value: 76 },
+    { label: 'Apr', value: 66 },
+    { label: 'May', value: 130 },
+    { label: 'Jun', value: 89 },
+    { label: 'Jul', value: 100 },
+    { label: 'Aug', value: 256 },
+    { label: 'Sep', value: 294 },
+    { label: 'Oct', value: 694 },
+    { label: 'Nov', value: 1025 },
+    { label: 'Dec', value: 1116 },
+  ]}
+  caption="2026, all company repositories. December counted through the 23rd."
+/>
+
+The curve tells the story. The first months are me learning the product by hand, one bug at a time. The climb in the last quarter is not a change in typing speed. It is the system maturing: better agents, stricter gates, and enough trust in both to run many pieces of work at once.
+
+<Screenshot
+  src="/static/photos/whosclose/core-api-contributor-card.png"
+  alt="GitHub contributor card ranked first, with 3,408 commits and a weekly bar chart that climbs sharply after September 2026"
+  width={1037}
+  height={675}
+  label="Core API · contributors · last 12 months"
+  caption="GitHub's own contributor view of the core API. The line counts include generated files, so read them as volume, not as hand-written code."
+  narrow
+/>
+
+## What got built
+
+The base is the API behind the mobile app: Node.js, TypeScript, PostgreSQL and Redis. Check-ins, notifications, meetups, places and events. On top of it sit the in-app AI assistant and the service that orchestrates its language models.
+
+Then come the five systems below. None of them existed a year ago. One note on the labels, because I promised the honest version: **In testing** means built and running in our test environment, not yet in every user's hands.
+
+<SystemCard
+  icon="lucide:brain-circuit"
+  kicker="Inside the AI assistant"
+  title="An adviser that learns, and asks before it assumes"
+  status="In testing"
+  tone="building"
+  points={[
+    'Every guess carries a confidence score and an expiry date',
+    'It asks once before treating an inference as true',
+    'New kinds of advice run silently until they prove right',
+    'Silence is never read as a yes',
+    'One writer for memory, and a cost budget per user',
+  ]}
+>
+
+The assistant answers questions. Behind it I designed and built the part that pays attention over time: an adviser that is never a separate character, only the same assistant getting better at knowing you.
+
+It learns the way a careful person does. A repeated pattern becomes a **suspicion**, with a confidence score and an expiry date. What you do next strengthens it or weakens it, and a correction drops it. When it matters, it asks: *I notice you usually pick this. May I assume it?* A yes turns the suspicion into a fact. A no retires it.
+
+The next step is two advisers arranging a plan between two friends. I designed and prototyped it around one rule: the advisers never talk to each other. Code compares when both people are free, with no language model in the loop and no free text crossing from one person to the other. Each person approves every step. Calendar titles, exact locations and what an adviser guesses about a friend never leave their owner. It is a prototype, switched off by default.
+
+</SystemCard>
+
+<SystemCard
+  icon="lucide:activity"
+  kicker="Observability"
+  title="A way to watch the adviser learn"
+  status="Internal tool"
+  points={[
+    'From one person up to any cohort',
+    'A track record per group',
+    'Configurations compared side by side',
+    'Every threshold change versioned, with restore',
+  ]}
+>
+
+An adviser that learns about people has to be observable, or nobody should trust it. So I built the tool that shows how it evolves with each person it serves: what it holds about them (stated, inferred, corrected), how much it learns each month, how it reasoned on a given turn, and what happened to every suggestion: accepted, corrected or dismissed.
+
+The same view works for one person or for a cohort: people in their first month, people going quiet, people who receive too many suggestions. Different configurations of the adviser run side by side, each with its own track record, so a setting has to earn its place against the others. The thresholds that decide when the adviser speaks are versioned. Every change is recorded and can be undone.
+
+</SystemCard>
+
+<SystemCard
+  icon="lucide:map-pinned"
+  kicker="Places and venues"
+  title="One source of places for the whole app"
+  status="In testing"
+  tone="building"
+  points={[
+    'Every place carries its source and an expiry date',
+    "Grows where aggregated demand is, never from one person's movements",
+    'Feeds the adviser, the magazine and the discovery screens',
+    'Written once, never copied',
+  ]}
+>
+
+Every discovery feature needs an answer to the same question: *what is around here?* Without a shared source, each one finds its own. I proposed a single service instead and built it, from the first commit in November to 365 commits today.
+
+A place in it is a claim, not a row. It names the source it came from and the date it stops being trusted, so stale data ages out instead of lingering. The service decides where to look next from aggregated demand only.
+
+It began as a workspace for one place at a time: open a venue, pull what Google Maps and SerpApi know about it, read its own website beside the findings, and accept or reject each value. Then I automated it. The same steps now run unattended over a whole list of places, and every value still records where it came from and when.
+
+The workspace stayed, and it turned out to be useful beyond data. Each venue is also a potential customer. We can open one, see everything we know about it, and work it as a lead.
+
+It is built to be the one source behind everything that suggests somewhere to go: the adviser when it proposes where to meet, the magazine, the assistant's place search, and the nearby, explore and meetup screens.
+
+</SystemCard>
+
+<SystemCard
+  icon="lucide:route"
+  kicker="Location and activity"
+  title="Finding the moments when friends could meet"
+  status="Internal tool"
+  points={[
+    'Only for testers who authorised location tracking',
+    'Stops, meetups and last known position on one map',
+    'Movement told apart: on foot, running, by vehicle',
+    "One person's areas compared with a friend's",
+  ]}
+>
+
+The product exists to get friends to meet in person, and that starts with knowing when two of them are actually near each other. Our beta testers authorised location tracking, and I built the internal map that makes that signal readable: where a person stopped, where they met someone, how they moved between places, and when they were last seen.
+
+Put two friends on the same map and the areas they share stand out. From those overlaps we generated chances to meet, and better suggestions of venues and experiences to go with them.
+
+The map is built on [OpenStreetMap](https://www.openstreetmap.org) data, with a flat view and a 3D one.
+
+</SystemCard>
+
+<SystemCard
+  icon="lucide:calendar-days"
+  kicker="Events"
+  title="Collecting what is on in each city"
+  points={[
+    'A curated, versioned list of sources per city',
+    'One intake for every source',
+    'Duplicates merged into one event, matched to its venue',
+    'A meetup is told when its event changes',
+  ]}
+>
+
+A suggestion to meet is better with something to do. So I built the system that collects events: a crawler reads a curated list of sources city by city, and everything it finds enters through one intake, whatever the source.
+
+A raw listing is not an event yet. Each one is reviewed, merged with its duplicates into a single record, and matched to the venue where it happens. If an event changes later, the meetups planned around it are told. A maintenance screen shows what is coming up, what needs attention and which cities are covered.
+
+</SystemCard>
+
+<SystemCard
+  icon="lucide:newspaper"
+  kicker="Personalised content"
+  title="A magazine written for one reader"
+  status="In testing"
+  tone="building"
+  points={[
+    'One edition per reader, every week',
+    'Built around their city and their travel plans',
+    'Venues and experiences, not a generic feed',
+    'Waiting at eight in the morning',
+  ]}
+>
+
+I wrote its specification and built it: a magazine assembled by AI, à la carte, for each reader. Every week it puts together an edition around the city you live in and the trips you have planned, with venues to try, experiences and events. No two readers get the same issue.
+
+It draws its places from the shared service above, which is the point of having one.
+
+</SystemCard>
+
+<SystemCard
+  icon="lucide:library-big"
+  kicker="Company knowledge"
+  title="From a handbook to a company memory"
+  status="In daily use"
+  points={[
+    'About 40,000 nodes and 220,000 relations',
+    'Ten sources, from the wiki to meeting notes',
+    'Several retrieval corpora, queried together',
+    'Background tasks: reviews, research, standing goals',
+  ]}
+>
+
+We started with a handbook. A colleague began writing down the product's doctrine, how it should behave and why, in a form that people and language models could both read. It worked well enough to raise the next question: what about everything that actually happened?
+
+In August I founded that second layer. Wiki pages, tickets, pull requests with their review discussions, team chat, meeting notes and design files, indexed for retrieval and joined in a semantic graph. Next to them sit separate corpora for the doctrine, for public research and for a market watch. Doctrine says what should be true. The record says what is. When the two disagree, the answer names the gap.
+
+It became part of the working day. People ask it questions in plain language. Coding agents read a ticket's history from it before they write a line. The reviewer described below checks product context against it.
+
+It now also works in the background. A pull request review, a research job that reads up to fifty pages, a standing goal it wakes up to revisit: short, medium and long work, each one a task with an owner, its progress and an estimate.
+
+</SystemCard>
+
+<BarChart
+  title="My share of merged pull requests, by repository"
+  orientation="horizontal"
+  items={[
+    { label: 'Core API', value: 2074, total: 2315 },
+    { label: 'AI orchestration service', value: 1017, total: 1093 },
+    { label: 'Knowledge base', value: 282, total: 343 },
+    { label: 'Places data service', value: 131, total: 131 },
+    { label: 'Agent skills and tooling', value: 116, total: 155 },
+    { label: 'Agent orchestration', value: 75, total: 79 },
+    { label: 'Mobile app', value: 105, total: 729 },
+  ]}
+  caption="The mobile app belongs to the frontend team. I include it so the picture is complete."
+/>
+
+## The tools I built to build it
+
+The curve in the first chart came from tools, and I had to build most of them. Three are mine. The fourth card is the credit I owe.
+
+<SystemCard
+  icon="lucide:scan-search"
+  kicker="Code review"
+  title="A reviewer that reads the ticket first"
+  status="Required check"
+  points={[
+    'Loads the requirements and the acceptance criteria',
+    'Pulls product context from the knowledge base',
+    'A missed criterion is a finding, even if the code works',
+    'An unmet dependency forbids the merge',
+  ]}
+>
+
+Most automated reviewers read the diff. This one reads the ticket first. It loads the requirements and the acceptance criteria, pulls product context from the knowledge base, and only then opens the code. A change that works but misses a criterion is a finding. A dependency that has not landed is a blocker, and the merge is forbidden until it is resolved. It has taken part in more than 3,700 pull requests.
+
+It began in January as one skill in one repository. In August I moved it, with the skills that had grown around it, into a shared profile that the company's repositories pin to the same version. That profile is now the kernel of how the company's agents work: solve a ticket, review, answer the review, close the work. Of its 718 commits, 579 are mine.
+
+</SystemCard>
+
+<SystemCard
+  icon="lucide:workflow"
+  kicker="Agent orchestration"
+  title="A coordinator of orchestrators"
+  status="Runs locally"
+  tone="building"
+  points={[
+    'From a ticket to a tested commit',
+    'A person approves the plan in between',
+    'The database is the channel',
+    'Written in Go: 887 of its 909 commits are mine',
+  ]}
+>
+
+One agent on one ticket is easy. Many at once is a coordination problem, so I built a service for it. It takes a coding task from a ticket to a tested commit, with a person approving the plan in between.
+
+The design choice I like most is the plainest one: the database is the channel. The coordinator keeps its plan in PostgreSQL and its workers poll it for their next step. There is no message broker, and every step is a row that can be read afterwards. Each worker drives a complete coding agent, which orchestrates helpers of its own, so the service coordinates orchestrators rather than prompts. A second channel, over the agents' shared memory, lets the coordinator and its agents trade advice.
+
+It runs on local machines today. The cloud deployment is written and not yet applied.
+
+</SystemCard>
+
+<SystemCard
+  icon="lucide:message-square-reply"
+  kicker="Workflow automation"
+  title="Answering teammates without dropping the work"
+  status="In daily use"
+  points={[
+    'Scans chat, tickets and pull requests on a timer',
+    'Reads the whole thread before answering',
+    'Draft and approve, or answer directly, per person',
+    'Interrupts me only when a decision is needed',
+  ]}
+>
+
+A good part of my day was answering: a question in chat, a comment on a ticket, a request for a review. Each one is small. Together they break every hour into pieces.
+
+I automated the routine part. On a timer, an assistant collects what each teammate asked me, reads the full thread, studies the code or the record, and prepares the answer. For some people it drafts and waits for my OK. For others it answers directly. It reports to me only what needs me: a decision, a blocker, a failure.
+
+</SystemCard>
+
+<SystemCard
+  icon="lucide:gauge"
+  kicker="Monitoring"
+  title="A monitoring page instead of a monitoring bill"
+  status="Internal tool"
+  points={[
+    'Calls, latency and error rate per integration',
+    'Healthy, warning or critical, against per-service thresholds',
+    'CPU, memory and disk on the same page',
+    'Any window from five minutes to a year',
+  ]}
+>
+
+The API depends on about twenty outside services: the database, the cache, messaging, maps, weather, email, SMS, storage and several AI providers. When one of them slows down or starts refusing calls, the product feels broken and nothing in our own code has changed.
+
+I built the report that shows it, inside the API itself. For every integration: calls, average, 95th percentile and worst latency, errors, rate limits hit and timeouts, over any window from the last five minutes to the last year. Each service is marked healthy, warning or critical against its own thresholds. It covers what we needed without a costly hosted suite such as Datadog.
+
+</SystemCard>
+
+<SystemCard
+  icon="lucide:package-open"
+  kicker="Open source"
+  title="What I did not build"
+>
+
+None of this started from zero. Two open-source projects by Gentleman Programming run under everything above.
+
+[Gentle AI](https://github.com/Gentleman-Programming/gentle-ai) configures the coding agents: the workflow they follow, when they delegate, how their work is reviewed. [Engram](https://github.com/Gentleman-Programming/engram) gives them a memory that outlives a session, and I lean on it hard: more than 20,000 saved observations across 3,500 sessions. Decisions, root causes, the state of unfinished work. An agent that picks up a task starts from what the last one learned.
+
+</SystemCard>
+
+## What it looks like
+
+Numbers are easy to doubt. These are the things themselves.
+
+<div class="not-prose my-8 grid items-start gap-4 sm:grid-cols-2">
+  <Screenshot
+    src="/static/photos/whosclose/release-poster.webp"
+    alt="WhosClose release poster with a rocket and the list of shipped features: agent chat, calendar, places, memory, meetups and languages"
+    width={900}
+    height={1350}
+    label="Release poster"
+    caption="A team poster for one release. The features on it run on the backend and AI services described above."
+    flush
+  />
+  <Screenshot
+    src="/static/photos/whosclose/friend-radar.png"
+    alt="Phone screen with a live friend radar: circles by distance and friends placed around the centre"
+    width={418}
+    height={868}
+    label="iOS simulator"
+    caption="A live friend radar prototype in the iOS simulator. Faces are blurred."
+    flush
+  />
+</div>
+
+<Screenshot
+  src="/static/photos/whosclose/places-catalog.png"
+  alt="Web catalog of places with filters by country, city and type, a progress bar for a run that fills in missing details, and cards for four venues"
+  width={1280}
+  height={668}
+  label="Places data service · catalog"
+  caption="The places catalog while a run fills in missing details for 92 venues. Totals, costs and the run log are blurred."
+/>
+
+<Screenshot
+  src="/static/photos/whosclose/place-workspace.png"
+  alt="Workspace for one venue: a list of findings with their source and date, a button to look the place up on Google Maps and SerpApi, the venue's own website and an assistant panel"
+  width={1001}
+  height={656}
+  label="Places data service · one place"
+  caption="The workspace for one place. Findings with their source and date on the left, each one editable or rejectable. The venue's own website and an assistant on the right."
+/>
+
+<Screenshot
+  src="/static/photos/whosclose/activity-map.png"
+  alt="Dark 3D map of Frankfurt with labelled venues where a tester stopped or met friends, and a legend for movement speed, markers, heat, friend match, place types, shared areas and how recent each position is"
+  width={1280}
+  height={694}
+  label="Activity map · one beta tester"
+  caption="The activity map for one beta tester who authorised location tracking, in the 3D view. Venues are public places. People's names and one street address are blurred."
+/>
+
+<Screenshot
+  src="/static/photos/whosclose/integrations-report.png"
+  alt="Table of integrations with columns for health, calls, average, 95th percentile and maximum latency, errors, error rate, rate limits and timeouts, with rows marked healthy, warning or critical"
+  width={1280}
+  height={694}
+  label="API monitoring · integrations"
+  caption="The integrations report over one week. Each service gets a health state from its own thresholds. Service names and call volumes are blurred."
+/>
+
+<Screenshot
+  src="/static/photos/whosclose/agent-orchestration-board.png"
+  alt="Web board of the agent orchestration service listing tickets in progress, each with a progress bar"
+  width={1382}
+  height={1002}
+  label="Agent orchestration · work queue"
+  caption="The agent orchestration service: my tickets in progress, each one ready to hand to a coding agent. Ticket titles are blurred."
+/>
+
+<Screenshot
+  src="/static/photos/whosclose/knowledge-map.webp"
+  alt="Cloud of blue points joined by thin lines, forming a map of a knowledge base"
+  width={1080}
+  height={810}
+  label="Knowledge base · semantic map"
+  caption="The knowledge base as a map. Each point is a unit of knowledge placed by meaning. Brighter points are consulted more often."
+/>
+
+## How the role changed
+
+<Timeline
+  items={[
+    {
+      when: 'December to February',
+      title: 'Learning the domain',
+      text: 'Bug fixes and notification logic, one at a time, by hand.',
+    },
+    {
+      when: 'March to July',
+      title: 'Owning features end to end',
+      text: 'Backend features from ticket to production, and the in-app AI assistant.',
+    },
+    {
+      when: 'August',
+      title: 'Founded the knowledge base',
+      text: 'So every agent and every person reads the same record.',
+    },
+    {
+      when: 'October',
+      title: 'Founded the agent orchestration service',
+      text: 'Many agents working at once, under human control.',
+    },
+    {
+      when: 'November',
+      title: 'Founded the places data service',
+      text: 'One shared source of venues for every discovery feature.',
+    },
+  ]}
+/>
+
+<PullQuote text="I started as the person who fixes what is broken. I ended the year as the person who designs how the work gets done." />
+
+## What I would tell another engineer
+
+**Speed without gates is a faster way to break production.** Every increase in volume was paid for first with a new check: a reviewer, a battery, a canary.
+
+**Experience is the multiplier.** An agent writes a migration in seconds. Knowing that the migration will lock a table at peak hour takes twenty years.
+
+**Tell the truth about the method.** "I wrote 3,887 pull requests" is a lie that sounds impressive. "I built the system that made 3,887 pull requests safe to merge" is true, and it is the harder thing to do.
