@@ -26,7 +26,7 @@ const parentId = isCurrentSubpost ? getParentId(currentPostId) : currentPostId
         type="hover"
         data-toc-scroll-area
       >
-        <div class="flex flex-col gap-2 px-4">
+        <div class="bg-background/90 flex flex-col gap-2 rounded-xl border px-4 py-4 shadow-sm backdrop-blur-md">
           <span class="text-lg font-medium">Table of Contents</span>
           {sections.map((section, index) => {
             const isFirstSubpost =

@@ -1,0 +1,66 @@
+---
+// A delivery pipeline: the stages as a strip of chips, then one card per part of the system.
+import { Icon } from 'astro-icon/components'
+
+interface Step {
+  icon: string
+  title: string
+  text: string
+}
+
+interface Props {
+  pipeline: string[]
+  steps: Step[]
+}
+
+const { pipeline, steps } = Astro.props
+const lastStage = pipeline.length - 1
+---
+
+<section class="not-prose my-8">
+  <ol class="mb-4 flex flex-wrap items-center gap-2 text-xs font-medium sm:text-sm">
+    {
+      pipeline.map((stage, index) => (
+        <li class="flex items-center gap-2">
+          <span
+            class:list={[
+              'rounded-full border px-3 py-1',
+              index === lastStage
+                ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                : 'bg-muted/50',
+            ]}
+          >
+            {stage}
+          </span>
+          {index < lastStage && (
+            <span class="text-muted-foreground" aria-hidden="true">
+              &rarr;
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="grid gap-3 sm:grid-cols-2">
+    {
+      steps.map((step, index) => (
+        <div class="relative overflow-hidden rounded-xl border p-5 transition-colors hover:border-emerald-500/50">
+          <span
+            class="text-foreground/5 absolute top-2 right-4 text-6xl font-black tabular-nums"
+            aria-hidden="true"
+          >
+            {index + 1}
+          </span>
+          <div class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 text-emerald-600 dark:text-emerald-300">
+            <Icon name={step.icon} class="h-5 w-5" />
+          </div>
+          <p class="mb-1 font-semibold">{step.title}</p>
+          <p class="text-muted-foreground text-sm leading-relaxed">
+            {step.text}
+          </p>
+        </div>
+      ))
+    }
+  </div>
+</section>

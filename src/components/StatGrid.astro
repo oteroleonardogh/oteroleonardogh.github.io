@@ -1,0 +1,113 @@
+---
+// Headline numbers for a post: one featured figure, then a grid of supporting ones.
+// The server renders the final values; the script only counts them up on first view.
+interface Stat {
+  value: number
+  suffix?: string
+  label: string
+  detail?: string
+}
+
+interface Props {
+  featured: Stat
+  items: Stat[]
+}
+
+const { featured, items } = Astro.props
+const format = (n: number) => n.toLocaleString('en-US')
+const gradientText =
+  'bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent dark:from-emerald-300 dark:to-cyan-300'
+---
+
+<section class="not-prose my-8 flex flex-col gap-3">
+  <div
+    class="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/15 via-transparent to-cyan-500/15 p-6 sm:p-10"
+  >
+    <div
+      class="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-emerald-400/20 blur-3xl"
+      aria-hidden="true"
+    >
+    </div>
+    <p
+      class:list={[
+        'relative text-7xl leading-none font-extrabold tracking-tighter tabular-nums sm:text-8xl',
+        gradientText,
+      ]}
+    >
+      <span data-count={featured.value}>{format(featured.value)}</span>{
+        featured.suffix
+      }
+    </p>
+    <p class="relative mt-3 text-xl font-semibold sm:text-2xl">
+      {featured.label}
+    </p>
+    {
+      featured.detail && (
+        <p class="text-muted-foreground relative mt-1 text-sm sm:text-base">
+          {featured.detail}
+        </p>
+      )
+    }
+  </div>
+
+  <div class="grid grid-cols-2 gap-3">
+    {
+      items.map((item) => (
+        <div class="rounded-xl border p-4 transition-colors hover:border-emerald-500/50 sm:p-5">
+          <p
+            class:list={[
+              'text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl',
+              gradientText,
+            ]}
+          >
+            <span data-count={item.value}>{format(item.value)}</span>{item.suffix}
+          </p>
+          <p class="mt-1 text-sm font-semibold sm:text-base">{item.label}</p>
+          {item.detail && (
+            <p class="text-muted-foreground mt-0.5 text-xs sm:text-sm">
+              {item.detail}
+            </p>
+          )}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const DURATION_MS = 1400
+
+  function countUp(el: HTMLElement) {
+    const target = Number(el.dataset.count)
+    const start = performance.now()
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / DURATION_MS, 1)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      el.textContent = Math.round(target * eased).toLocaleString('en-US')
+      if (progress < 1) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  }
+
+  function init() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          observer.unobserve(entry.target)
+          countUp(entry.target as HTMLElement)
+        }
+      },
+      { threshold: 0.4 },
+    )
+    document
+      .querySelectorAll<HTMLElement>('[data-count]:not([data-count-ready])')
+      .forEach((el) => {
+        el.dataset.countReady = 'true'
+        observer.observe(el)
+      })
+  }
+
+  document.addEventListener('astro:page-load', init)
+</script>
